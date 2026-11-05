@@ -8,6 +8,7 @@
   schedule.py set ID [--date ..] [--cat ..] [--title ..] [--time ..] [--status ..] [--url ..] [--dry-run]
   schedule.py set ID --detail-file 詳細.json [--dry-run]   # 詳細ページ（日時・会場・料金・チラシ画像）
   schedule.py remove ID [--dry-run]
+  schedule.py import 一覧.json [--dry-run]   # [{"date","cat","title","status","url","time"}] をまとめて追加（バックアップは1回）
   schedule.py validate
   schedule.py rollback
 
@@ -264,6 +265,40 @@ def cmd_remove(a):
     return 0
 
 
+def cmd_import(a):
+    data = load()
+    items = json.loads(pathlib.Path(a.file).read_text(encoding='utf-8'))
+    keys = {(x['d'], x['c'], x['t']) for x in data}
+    errs, add = [], []
+    for i in items:
+        e = dict(id='', d=i['date'], c=i['cat'], t=i['title'].strip(), u=i.get('url', ''), s=i.get('status', ''), m=i.get('time', ''))
+        er, _ = check_entry(e, distance_warn=False)
+        k = (e['d'], e['c'], e['t'])
+        if k in keys:
+            er.append('同じ日付・種別・題名の予定が、すでにあります')
+        keys.add(k)
+        errs += [f"{e['d']} {e['t']}: {m}" for m in er]
+        add.append(e)
+    if errs:
+        fail(errs)
+    allx = list(data)
+    for e in add:
+        e['id'] = new_id(allx, e['d'], e['c'])
+        allx.append(e)
+    from collections import Counter
+    print(f'追加する件数: {len(add)}件 ' + str(dict(Counter(e['c'] for e in add))))
+    print('  期間: ' + min(e['d'] for e in add) + ' 〜 ' + max(e['d'] for e in add))
+    if a.dry_run:
+        for e in sorted(add, key=lambda x: x['d'], reverse=True)[:5]:
+            print('  例: ' + describe(e).split('\n')[0])
+        print('（確認のみ。まだ書き込んでいません）')
+        return 0
+    b = snapshot()
+    save(allx)
+    print(f'✅ {len(add)}件を追加しました（バックアップ: history/{b}）')
+    return 0
+
+
 def cmd_rollback(_):
     snaps = sorted(HIST.glob('schedule-*.json'))
     if not snaps:
@@ -290,6 +325,7 @@ def main():
         s.add_argument('--' + k)
     s.add_argument('--detail-file')
     s.add_argument('--dry-run', action='store_true'); s.set_defaults(f=cmd_set)
+    s = sp.add_parser('import'); s.add_argument('file'); s.add_argument('--dry-run', action='store_true'); s.set_defaults(f=cmd_import)
     s = sp.add_parser('remove'); s.add_argument('id'); s.add_argument('--dry-run', action='store_true'); s.set_defaults(f=cmd_remove)
     a = p.parse_args()
     sys.exit(a.f(a))

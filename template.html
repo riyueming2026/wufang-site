@@ -436,14 +436,15 @@ const FIL=[["all","すべて"],["kanto","関東（東京・横浜）"],["kansai"
 const $=s=>document.querySelector(s);
 $("#events").innerHTML=EVENTS.length?EVENTS.map(e=>`<div class="ev"><div class="date">${e.d}</div><div><span class="tag">${e.c}</span>${LK(e)}${e.m?`<div class="sub">${e.m}</div>`:""}</div></div>`).join(""):`<p class="sub" style="margin:0">現在、予定されている公演はありません。</p>`;
 $("#newslist").innerHTML=NEWS.map(e=>`<div class="ev"><div class="date" style="font-size:14px">${e.d}</div><div><span class="tag">${e.k}</span>${e.t}</div></div>`).join("");
-let sf="all";
+let sf="all",sy="all";
 function drawS(){
-$("#sfilters").innerHTML=["all|すべて","Concert|Concert","Media|Media","Others|Others"].map(f=>{const q=f.split("|");return `<button class="${sf===q[0]?'on':''}" data-f="${q[0]}">${q[1]}</button>`}).join("");
+const YS=[...new Set(SCH.map(x=>x.d.slice(0,4)))].sort().reverse();
+$("#sfilters").innerHTML=["all|すべて","Concert|Concert","Media|Media","Others|Others"].map(f=>{const q=f.split("|");return `<button class="${sf===q[0]?'on':''}" data-f="${q[0]}">${q[1]}</button>`}).join("")+`<span style="flex-basis:100%;height:0"></span><span class="sub" style="margin:0 6px 0 0;align-self:center">年:</span>`+["all"].concat(YS).map(y=>`<button class="${sy===y?'on':''}" data-y="${y}">${y==="all"?"すべて":y+"年"}</button>`).join("");
 const row=x=>`<div class="ev"><div class="date" style="font-size:15px">${x.d}</div><div><span class="tag">${x.c}</span>${LK(x)}${x.s&&(x.up||x.s==="中止")?`<span class="tag st">${x.s}</span>`:""}${x.m?`<div class="sub">${x.m}</div>`:""}</div></div>`;
-const L=SCH.filter(x=>sf==="all"||x.c===sf);
+const L=SCH.filter(x=>(sf==="all"||x.c===sf)&&(sy==="all"||x.d.slice(0,4)===sy));
 const up=L.filter(x=>x.up).sort((a,b)=>dt(a)-dt(b)),pa=L.filter(x=>!x.up).sort((a,b)=>dt(b)-dt(a));
 $("#slist").innerHTML=(up.length?`<h3 class="sh">これからの予定</h3><div class="card">${up.map(row).join("")}</div>`:`<p class="sub">この分類で、これからの予定はありません。</p>`)+`<h3 class="sh">これまでの予定</h3><div class="card">${pa.map(row).join("")}</div>`;
-document.querySelectorAll("#sfilters button").forEach(b=>b.onclick=()=>{sf=b.dataset.f;drawS()});
+document.querySelectorAll("#sfilters button").forEach(b=>b.onclick=()=>{if(b.dataset.y)sy=b.dataset.y;else sf=b.dataset.f;drawS()});
 }
 drawS();
 const TL=[["1990", "上海音楽学校を首席で卒業し、来日。"], ["1996", "東芝EMIよりデビューアルバム『筝心』をリリース。日本における中国楽器ブームの先駆けとなる。"], ["2002", "古谷一行氏の朗読とのコラボレーション「言の葉コンサート・ツアー」を開催。"], ["2004", "2月、映像付きの初のベストアルバム『万華鏡』をリリース。5月にはハワイでグラミー賞受賞のサックス奏者KENNY Gと共演して高い評価を得て、7月のKENNY G JAPAN TOUR全公演にゲスト参加。"], ["2006", "ドイツ・バンベルクで開催された「EuroFestival Zupfmusik 2006」に参加し、絶賛される。"], ["2010", "上海万博で、オリジナル曲を中心とした音楽劇「彩虹橋」を上演。12月には神戸で再演し、10枚目のアルバム『神戸チャイナ倶楽部』を発売。"], ["2011〜2015", "ABCラジオ「伍芳（ウー・ファン）のふらっと♪阪神沿線」のナビゲーターを務める。"], ["2015", "1月、震災復興への祈りをこめたオリジナル曲「あのひとともに」を発表。11月、神戸市文化奨励賞を受賞。"], ["2016〜2017", "FM COCOLO「中国国家観光局 ウー・ファンといっしょに中国へ」のナビゲーターを務める。"], ["2019", "3月、通算14枚目のアルバム『KOTOKOTO FANTASIA～筝箏夢絃～』を発売。これをきっかけに、25絃奏者・久野木史恵とともに「KOTOKOTO」ユニットを結成。"], ["2023", "3月、宇治・興聖寺へ続く参道「琴坂」をテーマにしたオリジナル曲「琴坂～KOTOZAKA～」を全世界へ配信。"], ["2025", "9月、大阪・関西万博に出演。"]];
