@@ -15,6 +15,10 @@ def build(out=None):
     assert '__GALLERY__' in tpl, 'template.html に __GALLERY__ がありません'
     html = tpl.replace('__SCHEDULE__', json.dumps(slim, ensure_ascii=False), 1)
     html = html.replace('__GALLERY__', json.dumps(gal, ensure_ascii=False), 1)
+    # トップの写真: img/hero/ の画像を、ファイル名順に（_ で始まる名前は除く）
+    hero = sorted(f'img/hero/{p.name}' for p in (ROOT/'img/hero').glob('*') if p.suffix.lower() in ('.jpg','.jpeg','.png','.webp') and not p.name.startswith('_'))
+    assert hero, 'img/hero/ に写真がありません'
+    html = html.replace('__HERO0__', hero[0]).replace('__HERO__', json.dumps(hero, ensure_ascii=False))
     html = html.replace('__SITE_URL__', SITE_URL)
     out = pathlib.Path(out) if out else ROOT/'index.html'
     out.parent.mkdir(parents=True, exist_ok=True)
