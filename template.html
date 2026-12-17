@@ -436,11 +436,11 @@ const NEWS=[
 {d:"2026.08.28",k:"Concert",t:"伍芳古筝教室第16回発表会"}
 ];
 const VENUES=[
-{r:"kanto",area:"東京",n:"Japan漢服會 伍芳古筝教室",place:"東京都内（詳細はお問い合わせください）",acc:"",lesson:["グループ：80分 7,000円（税抜）","個人：50分 10,000円（税抜）"],day:"月1回・不定期（主に月曜・平日）",fee:"年会費 3,000円（学生2,000円）／雑費 5,000円（年）",trial:["50分","5,000円＋税"],note:"レッスン用の古筝は無料レンタル／教材費は別途"},
-{r:"kanto",area:"横浜",n:"横浜中華芸術学校 中華街校",place:"横浜市中区山下町216-4F",acc:"石川町駅・元町・中華街駅より徒歩5分",lesson:["個人：50分 10,000円＋税／30分 6,000円＋税","グループ：80分 7,000円＋税"],day:"完全予約制・不定期",fee:"入会金 10,000円（体験当日のご入会は5,000円）",trial:["50分","5,000円＋税"],note:"レッスン用の古筝は無料レンタル"},
-{r:"kansai",area:"神戸",n:"アートフォレスト ミュージックスクール",place:"高砂ビル100BANスタジオ 4F（神戸市中央区江戸町100）",acc:"神戸三宮駅より徒歩10分",lesson:["個人：月1回 50分 10,000円（税込）","グループ：月2回 80分 14,000円（税込）／定員6名"],day:"火曜日（ご相談可）",fee:"入会金 5,000円",trial:["30分","500円（ワンコイン）"],note:"楽器レンタル費込み"},
-{r:"kansai",area:"宇治",n:"MBIカルチャースクール",place:"千歳ビル401（京都府宇治市小倉町神楽田33-8）",acc:"近鉄小倉駅より徒歩1分",lesson:["個人：月1回 50分 10,800円（税込）"],day:"不定期（主に日曜・祝日）",fee:"入会金 不要",trial:["30分","3,000円（税込）"],note:"レッスン見学（無料）随時受付／楽器レンタルはご相談"},
-{r:"online",area:"オンライン",n:"オンラインレッスン",place:"ご自宅から受講いただけます",acc:"",lesson:["レッスン時間はご相談に応じます"],day:"ご相談ください",fee:"お問い合わせください",trial:["ご相談","お問い合わせください"],note:"遠方の方もお気軽にどうぞ"}
+{r:"kanto",area:"東京",n:"Japan漢服會 伍芳古筝教室",place:"東京都内（詳細はお問い合わせください）",acc:"—",lesson:["個人：50分 11,000円（税込）","グループ：80分 7,700円（税込）"],day:"月1回・不定期（主に月曜・平日）",trial:"50分　5,500円（税込）",ent:"—",other:"年会費 3,000円（学生2,000円）／雑費 年5,000円",inst:"無料レンタル",note:"教材費は別途"},
+{r:"kanto",area:"横浜",n:"横浜中華芸術学校 中華街校",place:"横浜市中区山下町216-4F",acc:"石川町駅・元町・中華街駅より徒歩5分",lesson:["個人：50分 11,000円（税込）／30分 6,600円（税込）","グループ：80分 7,700円（税込）"],day:"完全予約制・不定期",trial:"50分　5,500円（税込）",ent:"10,000円（体験当日のご入会は5,000円）",other:"—",inst:"無料レンタル",note:"—"},
+{r:"kansai",area:"神戸",n:"アートフォレスト ミュージックスクール",place:"高砂ビル100BANスタジオ 4F（神戸市中央区江戸町100）",acc:"神戸三宮駅より徒歩10分",lesson:["個人：月1回 50分 10,000円（税込）","グループ：月2回 80分 14,000円（税込）／定員6名"],day:"火曜日（ご相談可）",trial:"30分　500円（ワンコイン）",ent:"5,000円",other:"—",inst:"レンタル費込み",note:"—"},
+{r:"kansai",area:"宇治",n:"MBIカルチャースクール",place:"千歳ビル401（京都府宇治市小倉町神楽田33-8）",acc:"近鉄小倉駅より徒歩1分",lesson:["個人：月1回 50分 10,800円（税込）"],day:"不定期（主に日曜・祝日）",trial:"30分　3,000円（税込）",ent:"不要",other:"—",inst:"ご相談ください",note:"レッスン見学（無料）随時受付"},
+{r:"online",area:"オンライン",n:"オンラインレッスン",place:"ご自宅から受講いただけます",acc:"—",lesson:["レッスン時間はご相談に応じます"],day:"ご相談ください",trial:"ご相談ください",ent:"お問い合わせください",other:"—",inst:"—",note:"遠方の方もお気軽にどうぞ"}
 ];
 const FIL=[["all","すべて"],["kanto","関東（東京・横浜）"],["kansai","関西（神戸・宇治）"],["online","オンライン"]];
 const $=s=>document.querySelector(s);
@@ -478,8 +478,7 @@ let cur="all";
 function drawV(){
 $("#filters").innerHTML=FIL.map(f=>`<button class="${cur===f[0]?'on':''}" data-f="${f[0]}">${f[1]}</button>`).join("");
 $("#venues").innerHTML=VENUES.filter(v=>cur==="all"||v.r===cur).map(v=>`<div class="card venue"><div class="area">${v.area}</div><h3>${v.n}</h3>
-<dl><dt>会場</dt><dd>${v.place}</dd>${v.acc?`<dt>アクセス</dt><dd>${v.acc}</dd>`:""}
-<dt>レッスン</dt><dd>${v.lesson.join("<br>")}</dd><dt>体験レッスン</dt><dd>${v.trial[0]==="ご相談"?v.trial[1]:v.trial[0]+"　"+v.trial[1]}</dd><dt>レッスン日</dt><dd>${v.day}</dd><dt>入会金等</dt><dd>${v.fee}</dd><dt>備考</dt><dd>${v.note}</dd></dl></div>`).join("");
+<dl><dt>会場</dt><dd>${v.place}</dd><dt>アクセス</dt><dd>${v.acc}</dd><dt>レッスン</dt><dd>${v.lesson.join("<br>")}</dd><dt>レッスン日</dt><dd>${v.day}</dd><dt>体験レッスン</dt><dd>${v.trial}</dd><dt>入会金</dt><dd>${v.ent}</dd><dt>年会費等</dt><dd>${v.other}</dd><dt>楽器</dt><dd>${v.inst}</dd><dt>備考</dt><dd>${v.note}</dd></dl></div>`).join("");
 document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{cur=b.dataset.f;drawV()});
 }
 drawV();
